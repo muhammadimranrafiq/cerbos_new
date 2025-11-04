@@ -1,16 +1,20 @@
-# Use the official Cerbos image
-FROM ghcr.io/cerbos/cerbos:latest
+# Use an official lightweight Node image
+FROM node:18-alpine
 
 # Set working directory
-WORKDIR /cerbos
+WORKDIR /app
 
-# Copy your configuration and policies into the container
-COPY cerbos/config /config
-COPY cerbos/policies /policies
+# Copy package files first (for better caching)
+COPY package*.json ./
 
-# Expose Cerbos ports
-EXPOSE 3592
-EXPOSE 3593
+# Install dependencies
+RUN npm install
 
-# Start the Cerbos server with your config file
-CMD ["server", "--config=/config/.cerbos.yaml"]
+# Copy the rest of your project
+COPY . .
+
+# Expose your app port (change if different)
+EXPOSE 3000
+
+# Default command to start your app
+CMD ["npm", "run", "start"]
