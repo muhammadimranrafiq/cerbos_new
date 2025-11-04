@@ -1,0 +1,32 @@
+---
+apiVersion: api.cerbos.dev/v1
+resourcePolicy:
+  version: "default"
+  resource: features
+  rules:
+    # ---------- ADMIN ----------
+    - actions: ["view", "create", "edit", "delete"]
+      effect: EFFECT_ALLOW
+      roles:
+        - admin
+      name: admin-full-access
+
+    # ---------- MANAGER ----------
+    - actions: ["view", "create", "edit"]
+      effect: EFFECT_ALLOW
+      roles:
+        - manager
+      condition:
+        match:
+          expr: request.resource.attr.featureId in [1, 2, 3, 4, 6, 7]
+      name: manager-access
+
+    # ---------- EMPLOYEE ----------
+    - actions: ["view"]
+      effect: EFFECT_ALLOW
+      roles:
+        - employee
+      condition:
+        match:
+          expr: request.resource.attr.featureId in [1, 6, 7]
+      name: employee-access
